@@ -1,20 +1,14 @@
-حزمة المشغل العام النهائية — الدفعة 5 (01-player / aloqab-player)
-==================================================================
+حزمة المشغل النهائية v1.2 (مع اختصار الهوست)
+=============================================
 
-الملفات التي تُرفع مباشرةً في جذر مستودع okba3137-svg/aloqab-player (Public + Pages):
-- index.html             (النسخة النهائية v1.1: تحذف تلقائياً /config|users|catalog|playlists|index.json من نهاية رابط الهوست وتنبّه عند لصق رابط github.com أو .git بالخطأ)
-- manifest.json          (id & start_url: ./index.html)
-- sw.js                  (الإصدار aloqab-shell-v3 لتحديث كاش النسخ السابقة تلقائياً وتجاوز البث وملفات JSON)
+ارفع ملفات هذه الحزمة الستة مباشرةً في جذر مستودع okba3137-svg/aloqab-player:
+- index.html             (نسخة v1.2 — تقبل http://aloqab.live:8080 وتحوّله داخلياً للهوست الأصلي)
+- manifest.json
+- sw.js                  (aloqab-shell-v4 لتحديث كاش النسخ السابقة تلقائياً)
 - icon-192.png
 - icon-512.png
 - icon-maskable-512.png
 
-الروابط الصحيحة:
-- رابط التطبيق (المتصفح / التثبيت كـ PWA):
-  https://okba3137-svg.github.io/aloqab-player/
-- رابط خانة HOST داخل شاشة تسجيل الدخول:
-  https://okba3137-svg.github.io/aloqab-origin/
-  (أو البديل: https://raw.githubusercontent.com/okba3137-svg/aloqab-origin/refs/heads/main/)
-
-تذكير:
-- لا ترفع admin.html أو admin-token.html أو التوكن إلى هذا المستودع أو أي مستودع عام أبداً.
+الرابط الذي يكتبه المستخدم في خانة HOST:
+http://aloqab.live:8080
+(ويقبل أيضاً مع / في النهاية أو https:// أو بدون http://)

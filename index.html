@@ -14,7 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffb347'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='%230a0a12'/%3E%3Ccircle cx='96' cy='96' r='62' fill='url(%23g)'/%3E%3Cpath d='M80 65 L132 96 L80 127 Z' fill='%231a1207'/%3E%3C/svg%3E">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" id="dynamic-png-favicon">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" id="dynamic-apple-icon">
-    <title>Al-Oqab Player UI - Integrated Pro Max Ultra</title>
+    <title>Al-Oqab Player — Final (v1.1)</title>
     
     <!-- Fonts (non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3659,7 +3659,7 @@
                         </div>
                         <div class="input-group">
                             <label data-i18n="host_label">Host</label>
-                            <input type="text" id="play-host" dir="ltr" class="url-ltr-safe" placeholder="https://your-origin.example/aloqab-origin/" oninput="checkLoginHostWarning(this.value)" onkeydown="if(event.key==='Enter')login()">
+                            <input type="text" id="play-host" dir="ltr" class="url-ltr-safe" placeholder="https://okba3137-svg.github.io/aloqab-origin/" oninput="checkLoginHostWarning(this.value)" onkeydown="if(event.key==='Enter')login()">
                         </div>
                         <div class="input-group">
                             <label data-i18n="username_label">Username</label>
@@ -5733,6 +5733,7 @@
                 origin_updated_colon: "Origin Updated:",
                 mixed_content_warn_inline: "Warning: You opened this player over HTTPS, so browsers usually block HTTP hosts. Use an https:// Host URL.",
                 err_invalid_host_url: "Invalid Host URL. Use a full https:// or http:// link.",
+                err_github_repo_url: "That is a GitHub repository/clone link (github.com / .git), not a Host URL. Use your GitHub Pages link (https://USERNAME.github.io/REPO/) or raw.githubusercontent.com/.../refs/heads/main/.",
                 err_mixed_content: "Blocked by browser (Mixed Content): HTTPS player cannot load an HTTP host. Switch your host to https://.",
                 err_network_cors: "Could not reach the Host (offline, wrong URL, or CORS blocked). Check your connection and host URL.",
                 err_users_not_found: "users.json was not found (404) or contains invalid JSON on this host.",
@@ -5886,6 +5887,7 @@
                 origin_updated_colon: "آخر تحديث للهوست:",
                 mixed_content_warn_inline: "تنبيه: المشغل مفتوح عبر HTTPS، لذلك يحظر المتصفح غالباً روابط الهوست التي تبدأ بـ http://. استخدم رابط https://.",
                 err_invalid_host_url: "رابط الهوست غير صالح. أدخل رابطاً يبدأ بـ https:// أو http://.",
+                err_github_repo_url: "هذا رابط صفحة مستودع GitHub أو استنساخ (.git) وليس رابط هوست. استخدم رابط GitHub Pages مثل https://USERNAME.github.io/aloqab-origin/ أو رابط raw.githubusercontent.com/.../refs/heads/main/.",
                 err_mixed_content: "حظر المتصفح الاتصال (Mixed Content): مشغل HTTPS لا يستطيع جلب بيانات من هوست HTTP. استخدم رابط https://.",
                 err_network_cors: "تعذّر الوصول للهوست (انقطاع إنترنت، رابط خاطئ، أو قيود CORS). تحقق من الرابط والشبكة.",
                 err_users_not_found: "ملف users.json غير موجود (404) أو صيغة JSON فيه غير صالحة.",
@@ -6065,6 +6067,7 @@
            =================================================================== */
         const HOST_ERROR_I18N = {
             INVALID_HOST_URL: 'err_invalid_host_url',
+            GITHUB_REPO_URL_ERROR: 'err_github_repo_url',
             MIXED_CONTENT_BLOCKED: 'err_mixed_content',
             NETWORK_OR_CORS_ERROR: 'err_network_cors',
             USERS_NOT_FOUND: 'err_users_not_found',
@@ -6087,10 +6090,14 @@
                 if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
                     return { ok: false, code: 'INVALID_HOST_URL' };
                 }
+                const hostLow = parsed.hostname.toLowerCase();
+                if (hostLow === 'github.com' || hostLow === 'www.github.com' || /\.git$/i.test(parsed.pathname || '')) {
+                    return { ok: false, code: 'GITHUB_REPO_URL_ERROR' };
+                }
                 parsed.search = '';
                 parsed.hash = '';
                 let pathname = parsed.pathname || '/';
-                pathname = pathname.replace(/\/(config|index)\.json$/i, '/');
+                pathname = pathname.replace(/\/(config|users|catalog|playlists|index)\.json$/i, '/');
                 if (!pathname.endsWith('/')) pathname += '/';
                 parsed.pathname = pathname;
                 const normalized = parsed.toString();
@@ -6469,7 +6476,10 @@
             const warnEl = document.getElementById('login-warning');
             if (!warnEl) return;
             const norm = normalizeHostUrl(rawVal);
-            if (norm.ok && norm.isMixedContent) {
+            if (!norm.ok && norm.code === 'GITHUB_REPO_URL_ERROR') {
+                warnEl.innerText = t('err_github_repo_url');
+                warnEl.classList.add('visible');
+            } else if (norm.ok && norm.isMixedContent) {
                 warnEl.innerText = t('mixed_content_warn_inline');
                 warnEl.classList.add('visible');
             } else {

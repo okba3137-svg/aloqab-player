@@ -1,9 +1,9 @@
-/* Al-Oqab Player PWA Service Worker v2 (Batch 2 Split)
+/* Al-Oqab Player PWA Service Worker v3 (Batch 5 Final)
  * Caches ONLY the public player app shell & static icons.
  * Never caches cross-origin requests, live streams, playlists, subtitles,
  * or origin JSON files (config.json, users.json, catalog.json, playlists.json).
  */
-const CACHE_NAME = 'aloqab-shell-v2';
+const CACHE_NAME = 'aloqab-shell-v3';
 const APP_SHELL_FILES = [
     './',
     './index.html',
